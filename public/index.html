@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rideau Canal · Live monitoring</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/"
+        >RideauCanal<span>.</span> <small>SKATEWAY MONITORING</small></a
+      >
+      <div class="topbar-right">
+        <span class="consumer-badge" id="system-badge"
+          ><i></i><span id="system-label">CHECKING DATA</span></span
+        ><a href="/api/latest" target="_blank">View API ↗</a>
+      </div>
+    </header>
+    <main class="dashboard">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">NATIONAL CAPITAL COMMISSION · SKATER SAFETY</p>
+          <h1>The skateway, in the moment.</h1>
+          <p class="subtitle">
+            Ice and weather conditions from IoT sensors at three locations, processed by Azure Stream Analytics.
+          </p>
+        </div>
+        <div class="refresh-note">
+          <span class="live-dot"></span> Refreshes every 30 seconds<span
+            id="last-refresh"
+            >Waiting for first refresh</span
+          >
+        </div>
+      </div>
+      <p
+        class="consumer-message"
+        id="system-message"
+        role="status"
+        aria-live="polite"
+      >
+        Checking the latest data in Cosmos DB…
+      </p>
+      <p class="stale-message" id="stale-message" role="alert" hidden>
+        Unable to refresh. Displayed conditions may be out of date; retrying
+        automatically.
+      </p>
+      <section class="kpi-row" aria-label="Skateway summary">
+        <article class="kpi" id="kpi-overall-card">
+          <span>Overall status <em>ALL LOCATIONS</em></span
+          ><strong id="kpi-overall">—</strong
+          ><small>Worst status of the three locations</small>
+        </article>
+        <article class="kpi safe">
+          <span>Safe locations</span><strong id="kpi-safe">—</strong
+          ><small>Ice ≥ 30 cm and surface ≤ −2 °C</small>
+        </article>
+        <article class="kpi caution">
+          <span>Caution locations</span><strong id="kpi-caution">—</strong
+          ><small>Ice ≥ 25 cm and surface ≤ 0 °C</small>
+        </article>
+        <article class="kpi unsafe">
+          <span>Unsafe locations</span><strong id="kpi-unsafe">—</strong
+          ><small>All other conditions</small>
+        </article>
+        <article class="kpi">
+          <span>Readings</span><strong id="kpi-readings">—</strong
+          ><small>In the latest 5-minute windows</small>
+        </article>
+        <article class="kpi">
+          <span>Last window</span><strong id="kpi-window">—</strong
+          ><small>End of the latest 5-minute window</small>
+        </article>
+      </section>
+      <div class="location-layout" id="location-cards">
+        <section class="panel"><p class="empty">Waiting for sensor data…</p></section>
+      </div>
+      <div class="chart-layout">
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Ice thickness trend</h2>
+            <span class="pill neutral">LAST HOUR</span>
+          </div>
+          <p class="panel-note">Average ice thickness (cm) per 5-minute window</p>
+          <canvas id="ice-chart" height="140"></canvas>
+        </section>
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Surface temperature trend</h2>
+            <span class="pill neutral">LAST HOUR</span>
+          </div>
+          <p class="panel-note">Average surface temperature (°C) per 5-minute window</p>
+          <canvas id="temp-chart" height="140"></canvas>
+        </section>
+      </div>
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Recent 5-minute windows</h2>
+            <p class="panel-note">
+              Aggregated by Stream Analytics (tumbling windows) and stored in Cosmos DB · newest first
+            </p>
+          </div>
+          <span class="pill neutral" id="history-count">LAST HOUR</span>
+        </div>
+        <div class="table-scroll history-scroll">
+          <table>
+            <caption class="sr-only">
+              5-minute aggregations for all locations in the last hour
+            </caption>
+            <thead>
+              <tr>
+                <th>Window end</th>
+                <th>Location</th>
+                <th>Avg ice (cm)</th>
+                <th>Avg surface (°C)</th>
+                <th>Max snow (cm)</th>
+                <th>Avg external (°C)</th>
+                <th>Readings</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="history-rows">
+              <tr>
+                <td colspan="8" class="empty">Waiting for the first 5-minute window…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">
+          Each row is one location and one 5-minute window. The same results are archived in Azure Blob Storage.
+        </p>
+      </section>
+      <footer>
+        Rideau Canal Skateway · CST8916 Final Project
+        <span
+          >IoT sensors → IoT Hub → Stream Analytics → Cosmos DB → Dashboard</span
+        >
+      </footer>
+    </main>
+  </body>
+</html>
